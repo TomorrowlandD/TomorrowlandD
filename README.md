@@ -3,6 +3,7 @@
 - 🏫 **Jilin University** · Changchun, China · Class of 2030
 - 🎯 **Focus:** AI Agents · Agent Infra · Open Source · Backend
 - 🌐 **Blog:** [tomorrowlandd.github.io](https://tomorrowlandd.github.io/)
+- 📫 **Contact:** [tomorrowland_todo@163.com](mailto:tomorrowland_todo@163.com)
 
 ## 🚀 Projects & Open Source
 
