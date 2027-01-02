@@ -1,4 +1,4 @@
-name: Generate profile cards
+name: Update profile stats
 
 on:
   schedule:
@@ -7,6 +7,10 @@ on:
 
 permissions:
   contents: write
+
+concurrency:
+  group: profile-stats
+  cancel-in-progress: false
 
 env:
   STATS_OPTS: disable_animations=true&show_icons=true&include_all_commits=true&card_width=495&custom_title=GitHub%20Stats&hide=contribs&line_height=30
@@ -63,3 +67,78 @@ jobs:
           build_dir: dist
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+
+  update-readme:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Update DeepTutor metrics in README
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          TARGET_REPO: HKUDS/DeepTutor
+          AUTHOR: ${{ github.repository_owner }}
+        run: |
+          set -euo pipefail
+
+          STARS_RAW="$(gh api "repos/${TARGET_REPO}" --jq '.stargazers_count')"
+          PRS_RAW="$(gh api "search/issues?q=repo:${TARGET_REPO}+is:pr+is:merged+author:${AUTHOR}&per_page=1" --jq '.total_count')"
+
+          if ! [[ "$STARS_RAW" =~ ^[0-9]+$ ]] || (( STARS_RAW <= 0 )); then
+            echo "Invalid stars count: $STARS_RAW" >&2
+            exit 1
+          fi
+          if ! [[ "$PRS_RAW" =~ ^[0-9]+$ ]] || (( PRS_RAW <= 0 )); then
+            echo "Invalid merged PR count: $PRS_RAW" >&2
+            exit 1
+          fi
+
+          if (( STARS_RAW >= 1000 )); then
+            STARS_FMT="$(( STARS_RAW / 1000 ))k+"
+          else
+            STARS_FMT="${STARS_RAW}"
+          fi
+
+          STARS_FMT="$STARS_FMT" PRS_RAW="$PRS_RAW" python3 - <<'PY'
+          import os
+          import pathlib
+          import re
+
+          readme_path = pathlib.Path("README.md")
+          content = readme_path.read_text(encoding="utf-8")
+
+          stars_fmt = os.environ["STARS_FMT"]
+          prs_raw = os.environ["PRS_RAW"]
+
+          def replace_marker(text: str, name: str, value: str) -> str:
+              pattern = re.compile(
+                  rf"(<!--\s*{name}:START\s*-->).*?(<!--\s*{name}:END\s*-->)",
+                  re.DOTALL,
+              )
+              updated, count = pattern.subn(
+                  lambda m: f"{m.group(1)}{value}{m.group(2)}",
+                  text,
+              )
+              if count != 1:
+                  raise SystemExit(f"Expected 1 marker for {name}, found {count}")
+              return updated
+
+          content = replace_marker(content, "DEEPTUTOR_STARS", stars_fmt)
+          content = replace_marker(content, "DEEPTUTOR_PRS", prs_raw)
+          readme_path.write_text(content, encoding="utf-8")
+          PY
+
+      - name: Commit and push if changed
+        run: |
+          if git diff --quiet README.md; then
+            echo "No changes to README.md"
+            exit 0
+          fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add README.md
+          git commit -m "chore: update DeepTutor stats in README"
+          git push

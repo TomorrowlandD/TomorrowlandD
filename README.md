@@ -8,7 +8,7 @@
 ## 🚀 Projects & Open Source
 
 - 🎙️ **Owner** · [InterviewReplay](https://github.com/TomorrowlandD/InterviewReplay) — A local-first tool that turns interview recordings into structured transcripts, Q&A notes, summaries, and Markdown exports · [🔗 Live Demo](https://tomorrowlandd.github.io/demos/interview-replay/#/)
-- 🤝 **Contributor** · [HKUDS/DeepTutor](https://github.com/HKUDS/DeepTutor) (68k+ stars) — Open-source AI agent tutoring platform; worked on MCP tooling, sandbox fixes, and LLM streaming · [🔀 15 merged PRs](https://github.com/HKUDS/DeepTutor/pulls?q=is%3Apr+is%3Amerged+author%3ATomorrowlandD)
+- 🤝 **Contributor** · [HKUDS/DeepTutor](https://github.com/HKUDS/DeepTutor) (<!-- DEEPTUTOR_STARS:START -->70k+<!-- DEEPTUTOR_STARS:END --> stars) — Open-source AI agent tutoring platform; worked on RAG & indexing performance, MCP tooling, sandbox fixes, and LLM streaming · [🔀 <!-- DEEPTUTOR_PRS:START -->29<!-- DEEPTUTOR_PRS:END --> merged PRs](https://github.com/HKUDS/DeepTutor/pulls?q=is%3Apr+is%3Amerged+author%3ATomorrowlandD)
 
 ## 📊 GitHub Stats
 
